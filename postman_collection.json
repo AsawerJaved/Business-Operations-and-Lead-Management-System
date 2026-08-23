@@ -1,0 +1,782 @@
+{
+  "info": {
+    "name": "Business Ops — Full API Test Suite",
+    "description": "Complete endpoint coverage for the Business Operations & Lead Management System.\n\n**Setup:**\n1. Import this collection\n2. The `base_url` variable defaults to `http://localhost:8000/api/v1`\n3. Run \"Login — Admin\" first — it auto-saves the token\n4. Walk through the folders in order (Auth → Users → Customers → …)\n\n**Variables auto-set by requests:**\n- `token` — JWT from login\n- `customer_id`, `lead_id`, `task_id`, `payment_id`, `notification_id`, `conversation_id`, `staff_id`, `message_id` — IDs from creation responses",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000/api/v1" },
+    { "key": "token", "value": "" },
+    { "key": "staff_token", "value": "" },
+    { "key": "customer_id", "value": "" },
+    { "key": "lead_id", "value": "" },
+    { "key": "task_id", "value": "" },
+    { "key": "payment_id", "value": "" },
+    { "key": "notification_id", "value": "" },
+    { "key": "staff_id", "value": "" },
+    { "key": "message_id", "value": "" },
+    { "key": "conversation_customer_id", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "1 — Auth",
+      "item": [
+        {
+          "name": "Login — Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('token', json.access_token);",
+                  "pm.test('Login successful', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+            "url": "{{base_url}}/auth/login",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "username", "value": "asawer@gmail.com" },
+                { "key": "password", "value": "Asawer123!" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login — Staff (run after creating staff)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('staff_token', json.access_token);",
+                  "pm.test('Staff login successful', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+            "url": "{{base_url}}/auth/login",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "username", "value": "sara@company.com" },
+                { "key": "password", "value": "Staff1234!" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 — Users",
+      "item": [
+        {
+          "name": "Get My Profile",
+          "request": { "method": "GET", "url": "{{base_url}}/users/me" }
+        },
+        {
+          "name": "Update My Profile",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/users/me",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"first_name\": \"Admin\" }" }
+          }
+        },
+        {
+          "name": "Create Staff Account (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('staff_id', json.id);",
+                  "pm.test('Staff created', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/users",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Sara\",\n  \"last_name\": \"Ahmed\",\n  \"email\": \"sara@company.com\",\n  \"password\": \"Staff1234!\",\n  \"role\": \"STAFF\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List All Users (Admin)",
+          "request": { "method": "GET", "url": "{{base_url}}/users" }
+        },
+        {
+          "name": "Update Staff Account (Admin)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/users/{{staff_id}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"first_name\": \"Sara\" }" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 — Customers",
+      "item": [
+        {
+          "name": "Create Customer (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('customer_id', json.id);",
+                  "pm.test('Customer created', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/customers",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Ahmed\",\n  \"last_name\": \"Khan\",\n  \"company\": \"Khan Textiles\",\n  \"phone\": \"+923001234567\",\n  \"email\": \"ahmed@khan.com\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List Customers",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/customers?page=1&page_size=20", "host": ["{{base_url}}"], "path": ["customers"], "query": [{ "key": "page", "value": "1" }, { "key": "page_size", "value": "20" }] }
+          }
+        },
+        {
+          "name": "Search Customers",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/customers?q=Ahmed", "host": ["{{base_url}}"], "path": ["customers"], "query": [{ "key": "q", "value": "Ahmed" }] }
+          }
+        },
+        {
+          "name": "Get Single Customer",
+          "request": { "method": "GET", "url": "{{base_url}}/customers/{{customer_id}}" }
+        },
+        {
+          "name": "Update Customer",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/customers/{{customer_id}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"company\": \"Khan Textiles Pvt Ltd\" }" }
+          }
+        },
+        {
+          "name": "Soft-Delete Customer (Admin)",
+          "request": { "method": "DELETE", "url": "{{base_url}}/customers/{{customer_id}}" }
+        }
+      ]
+    },
+    {
+      "name": "4 — Leads",
+      "item": [
+        {
+          "name": "Create Lead",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('lead_id', json.id);",
+                  "pm.test('Lead created', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/leads",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": {{customer_id}},\n  \"title\": \"E-commerce Website\",\n  \"inquiry_text\": \"Customer wants an e-commerce website for clothing business with online payment and delivery integration.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List Leads",
+          "request": { "method": "GET", "url": "{{base_url}}/leads?page=1&page_size=20" }
+        },
+        {
+          "name": "List Leads — Filter by Status",
+          "request": { "method": "GET", "url": "{{base_url}}/leads?status=NEW" }
+        },
+        {
+          "name": "Get Single Lead",
+          "request": { "method": "GET", "url": "{{base_url}}/leads/{{lead_id}}" }
+        },
+        {
+          "name": "Update Lead — Change Status to CONTACTED",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/leads/{{lead_id}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"status\": \"CONTACTED\" }" }
+          }
+        },
+        {
+          "name": "Update Lead — Qualify + Expected Revenue",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/leads/{{lead_id}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"status\": \"QUALIFIED\", \"expected_revenue\": 300000 }" }
+          }
+        },
+        {
+          "name": "Update Lead — Convert",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/leads/{{lead_id}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"status\": \"CONVERTED\" }" }
+          }
+        },
+        {
+          "name": "Reassign Lead (Admin)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/leads/{{lead_id}}/assign",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"assigned_to\": {{staff_id}} }" }
+          }
+        },
+        {
+          "name": "Soft-Delete Lead (Admin)",
+          "request": { "method": "DELETE", "url": "{{base_url}}/leads/{{lead_id}}" }
+        }
+      ]
+    },
+    {
+      "name": "5 — WhatsApp Webhook (Simulate Incoming Messages)",
+      "description": "These simulate Twilio's WhatsApp webhook — no auth needed.\nThe system auto-creates customers/leads and sends AI acknowledgments.",
+      "item": [
+        {
+          "name": "New Customer Inquiry (creates customer + lead + AI ack)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.customer_id) pm.collectionVariables.set('conversation_customer_id', json.customer_id);",
+                  "pm.test('Webhook processed', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+            "url": "{{base_url}}/webhooks/whatsapp",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "From", "value": "whatsapp:+923009876543" },
+                { "key": "Body", "value": "Assalam o Alaikum. I need an ecommerce website for my clothing business with payment integration." },
+                { "key": "NumMedia", "value": "0" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Follow-up Message (same customer, appended to conversation)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+            "url": "{{base_url}}/webhooks/whatsapp",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "From", "value": "whatsapp:+923009876543" },
+                { "key": "Body", "value": "I also need a mobile app for the store. Can you do that?" },
+                { "key": "NumMedia", "value": "0" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Customer Sends Payment Proof Image",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Image message processed', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+            "url": "{{base_url}}/webhooks/whatsapp",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "From", "value": "whatsapp:+923009876543" },
+                { "key": "Body", "value": "Here is my payment receipt for Rs. 100,000" },
+                { "key": "NumMedia", "value": "1" },
+                { "key": "MediaUrl0", "value": "https://dummyimage.com/600x400/2F5D62/ffffff&text=Payment+Proof+Rs.100000" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Brand New Customer (second customer, different phone)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+            "url": "{{base_url}}/webhooks/whatsapp",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "From", "value": "whatsapp:+923331112222" },
+                { "key": "Body", "value": "Hi, I need a mobile app for my restaurant. Can you build it?" },
+                { "key": "NumMedia", "value": "0" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6 — Conversations & Chats",
+      "item": [
+        {
+          "name": "Get Chat List (sidebar data)",
+          "request": { "method": "GET", "url": "{{base_url}}/chats" }
+        },
+        {
+          "name": "Get Conversation (full message history)",
+          "request": { "method": "GET", "url": "{{base_url}}/customers/{{conversation_customer_id}}/conversation" }
+        },
+        {
+          "name": "Mark Conversation as Read",
+          "request": { "method": "POST", "url": "{{base_url}}/customers/{{conversation_customer_id}}/conversation/read" }
+        },
+        {
+          "name": "Send Staff Message",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('message_id', json.id);",
+                  "pm.test('Message sent', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/customers/{{conversation_customer_id}}/conversation/messages",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"body\": \"Wa alaikum assalam Ahmed! Thank you for reaching out. I will prepare a quotation for your e-commerce website and get back to you within 24 hours.\" }" }
+          }
+        },
+        {
+          "name": "Get Chat List — as Staff (use staff_token)",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{staff_token}}" }] },
+            "method": "GET",
+            "url": "{{base_url}}/chats"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7 — Payments",
+      "item": [
+        {
+          "name": "Submit Payment (Staff sends for approval)",
+          "description": "First get the conversation to find the message_id of the image message,\nthen submit the payment with that message_id.\n\nFor quick testing, use the lead_id and set message_id to the image message ID from the conversation response.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('payment_id', json.id);",
+                  "pm.test('Payment submitted', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/payments",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lead_id\": {{lead_id}},\n  \"amount\": 100000,\n  \"proof_reference\": \"https://dummyimage.com/600x400/2F5D62/ffffff&text=Payment+Proof+Rs.100000\",\n  \"message_id\": null\n}"
+            }
+          }
+        },
+        {
+          "name": "List Payments — Admin (all)",
+          "request": { "method": "GET", "url": "{{base_url}}/payments?page=1&page_size=50" }
+        },
+        {
+          "name": "List Payments — Admin (pending only)",
+          "request": { "method": "GET", "url": "{{base_url}}/payments?status_filter=PENDING" }
+        },
+        {
+          "name": "List Payments — as Staff (use staff_token)",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{staff_token}}" }] },
+            "method": "GET",
+            "url": "{{base_url}}/payments?page=1&page_size=50"
+          }
+        },
+        {
+          "name": "Approve Payment (Admin corrects amount)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/payments/{{payment_id}}/approve",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"corrected_amount\": 100000 }" }
+          }
+        },
+        {
+          "name": "Reject Payment (Admin)",
+          "description": "Run this INSTEAD of Approve to test rejection.\nNote: only PENDING payments can be rejected.",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/payments/{{payment_id}}/reject",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"reason\": \"Proof amount does not match claimed amount\" }" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8 — Tasks",
+      "item": [
+        {
+          "name": "Create Task (for self)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('task_id', json.id);",
+                  "pm.test('Task created', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/tasks",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Prepare quotation for Ahmed Khan\",\n  \"deadline\": \"2026-08-25T18:00:00Z\",\n  \"urgency\": \"HIGH\",\n  \"lead_id\": {{lead_id}}\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Task — Assign to Staff (Admin)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/tasks",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Follow up with Ahmed about requirements\",\n  \"deadline\": \"2026-08-26T12:00:00Z\",\n  \"urgency\": \"MEDIUM\",\n  \"lead_id\": {{lead_id}},\n  \"assigned_to\": {{staff_id}}\n}"
+            }
+          }
+        },
+        {
+          "name": "List Tasks (all)",
+          "request": { "method": "GET", "url": "{{base_url}}/tasks?page=1&page_size=100" }
+        },
+        {
+          "name": "List Tasks — Filter by Status",
+          "request": { "method": "GET", "url": "{{base_url}}/tasks?status=PENDING" }
+        },
+        {
+          "name": "Get Single Task",
+          "request": { "method": "GET", "url": "{{base_url}}/tasks/{{task_id}}" }
+        },
+        {
+          "name": "Update Task — Move to IN_PROGRESS",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/tasks/{{task_id}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"status\": \"IN_PROGRESS\" }" }
+          }
+        },
+        {
+          "name": "Update Task — Complete",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/tasks/{{task_id}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"status\": \"COMPLETED\" }" }
+          }
+        },
+        {
+          "name": "Delete Task (Admin)",
+          "request": { "method": "DELETE", "url": "{{base_url}}/tasks/{{task_id}}" }
+        }
+      ]
+    },
+    {
+      "name": "9 — Notifications",
+      "item": [
+        {
+          "name": "List My Notifications",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.items && json.items.length > 0) pm.collectionVariables.set('notification_id', json.items[0].id);"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{base_url}}/notifications?page=1&page_size=20" }
+        },
+        {
+          "name": "List Unread Only",
+          "request": { "method": "GET", "url": "{{base_url}}/notifications?unread_only=true&page=1&page_size=20" }
+        },
+        {
+          "name": "Mark One as Read",
+          "request": { "method": "PATCH", "url": "{{base_url}}/notifications/{{notification_id}}/read" }
+        },
+        {
+          "name": "Mark All as Read",
+          "request": { "method": "POST", "url": "{{base_url}}/notifications/read-all" }
+        }
+      ]
+    },
+    {
+      "name": "10 — Dashboard",
+      "item": [
+        {
+          "name": "Admin Dashboard",
+          "request": { "method": "GET", "url": "{{base_url}}/dashboard/admin" }
+        },
+        {
+          "name": "Staff Dashboard",
+          "request": { "method": "GET", "url": "{{base_url}}/dashboard/staff" }
+        },
+        {
+          "name": "Staff Dashboard — as Staff (use staff_token)",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{staff_token}}" }] },
+            "method": "GET",
+            "url": "{{base_url}}/dashboard/staff"
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 — Full E2E Scenario (cURL equivalents in description)",
+      "description": "This folder walks through the RS spec's §35 end-to-end example.\nEach request has its cURL equivalent in the description.",
+      "item": [
+        {
+          "name": "Step 1 — Ahmed contacts via WhatsApp",
+          "description": "**cURL:**\n```bash\ncurl -X POST http://localhost:8000/api/v1/webhooks/whatsapp \\\n  -H 'Content-Type: application/x-www-form-urlencoded' \\\n  -d 'From=whatsapp%3A%2B923005551111' \\\n  -d 'Body=Assalam+o+Alaikum.+I+need+an+ecommerce+website+for+my+clothing+business.' \\\n  -d 'NumMedia=0'\n```",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('conversation_customer_id', json.customer_id);",
+                  "pm.collectionVariables.set('lead_id', json.lead_id);",
+                  "pm.test('New customer + lead created', () => {",
+                  "  pm.expect(json.status).to.eql('processed');",
+                  "  pm.expect(json.ai_acknowledgment_sent).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+            "url": "{{base_url}}/webhooks/whatsapp",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "From", "value": "whatsapp:+923005551111" },
+                { "key": "Body", "value": "Assalam o Alaikum. I need an ecommerce website for my clothing business." },
+                { "key": "NumMedia", "value": "0" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Step 2 — View conversation (has AI ack + unread customer msg)",
+          "description": "**cURL:**\n```bash\ncurl http://localhost:8000/api/v1/customers/{{conversation_customer_id}}/conversation \\\n  -H 'Authorization: Bearer {{token}}'\n```",
+          "request": { "method": "GET", "url": "{{base_url}}/customers/{{conversation_customer_id}}/conversation" }
+        },
+        {
+          "name": "Step 3 — Staff replies (marks as CONTACTED)",
+          "description": "**cURL:**\n```bash\ncurl -X POST http://localhost:8000/api/v1/customers/{{conversation_customer_id}}/conversation/messages \\\n  -H 'Authorization: Bearer {{token}}' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"body\": \"Wa alaikum assalam! We would love to help with your e-commerce project. Can you share more details about the products and features you need?\"}'\n```",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/customers/{{conversation_customer_id}}/conversation/messages",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"body\": \"Wa alaikum assalam! We would love to help with your e-commerce project. Can you share more details about the products and features you need?\" }" }
+          }
+        },
+        {
+          "name": "Step 4 — Update lead → QUALIFIED + expected revenue",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/leads/{{lead_id}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"status\": \"QUALIFIED\", \"expected_revenue\": 300000 }" }
+          }
+        },
+        {
+          "name": "Step 5 — Update lead → CONVERTED",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/leads/{{lead_id}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"status\": \"CONVERTED\" }" }
+          }
+        },
+        {
+          "name": "Step 6 — Customer sends payment proof (WhatsApp image)",
+          "description": "**cURL:**\n```bash\ncurl -X POST http://localhost:8000/api/v1/webhooks/whatsapp \\\n  -H 'Content-Type: application/x-www-form-urlencoded' \\\n  -d 'From=whatsapp%3A%2B923005551111' \\\n  -d 'Body=Payment+receipt+for+first+installment+Rs.100000' \\\n  -d 'NumMedia=1' \\\n  -d 'MediaUrl0=https://dummyimage.com/600x400/2F5D62/ffffff%26text%3DPayment%2BProof%2BRs100000'\n```",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+            "url": "{{base_url}}/webhooks/whatsapp",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "From", "value": "whatsapp:+923005551111" },
+                { "key": "Body", "value": "Payment receipt for first installment Rs.100000" },
+                { "key": "NumMedia", "value": "1" },
+                { "key": "MediaUrl0", "value": "https://dummyimage.com/600x400/2F5D62/ffffff&text=Payment+Proof+Rs100000" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Step 7 — View conversation (now has image message)",
+          "description": "Look at the last customer message — it should have media_url and payment: null (not yet submitted).\nCopy its `id` field — that's the message_id you'll use in the next step.",
+          "request": { "method": "GET", "url": "{{base_url}}/customers/{{conversation_customer_id}}/conversation" }
+        },
+        {
+          "name": "Step 8 — Staff submits payment for approval",
+          "description": "**Replace the message_id below** with the actual ID from Step 7's response.\n\n**cURL:**\n```bash\ncurl -X POST http://localhost:8000/api/v1/payments \\\n  -H 'Authorization: Bearer {{token}}' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"lead_id\": LEAD_ID, \"amount\": 100000, \"proof_reference\": \"https://dummyimage.com/...\", \"message_id\": MSG_ID}'\n```",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('payment_id', json.id);",
+                  "pm.test('Payment submitted', () => pm.expect(json.status).to.eql('PENDING'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/payments",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lead_id\": {{lead_id}},\n  \"amount\": 10000,\n  \"proof_reference\": \"https://dummyimage.com/600x400/2F5D62/ffffff&text=Payment+Proof+Rs100000\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Step 9 — Conversation now shows payment=PENDING on image",
+          "description": "Get the conversation again — the image message should now have\n`payment: { status: 'PENDING', amount: 10000, ... }` embedded.",
+          "request": { "method": "GET", "url": "{{base_url}}/customers/{{conversation_customer_id}}/conversation" }
+        },
+        {
+          "name": "Step 10 — Admin approves (corrects 10000 → 100000)",
+          "description": "**cURL:**\n```bash\ncurl -X PATCH http://localhost:8000/api/v1/payments/{{payment_id}}/approve \\\n  -H 'Authorization: Bearer {{token}}' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"corrected_amount\": 100000}'\n```",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/payments/{{payment_id}}/approve",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"corrected_amount\": 100000 }" }
+          }
+        },
+        {
+          "name": "Step 11 — Conversation now shows payment=APPROVED",
+          "description": "The image message now has `payment: { status: 'APPROVED', amount: 100000, ... }`.\nThis is what the frontend renders as the green 'Approved' button.",
+          "request": { "method": "GET", "url": "{{base_url}}/customers/{{conversation_customer_id}}/conversation" }
+        },
+        {
+          "name": "Step 12 — Verify lead actual_revenue updated",
+          "request": { "method": "GET", "url": "{{base_url}}/leads/{{lead_id}}" }
+        },
+        {
+          "name": "Step 13 — Check notifications (payment approved notif)",
+          "request": { "method": "GET", "url": "{{base_url}}/notifications?page=1&page_size=10" }
+        }
+      ]
+    },
+    {
+      "name": "12 — Health Check",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "http://localhost:8000/health"
+          }
+        }
+      ]
+    }
+  ]
+}
