@@ -1,4 +1,4 @@
-# ⚡ Business Ops — Backend
+# ⚡ Business Operations & Lead Management System — Backend
 
 FastAPI backend powering **lead management, WhatsApp conversations, staff assignment, tasks, payments, notifications and business automation**.
 
@@ -43,8 +43,8 @@ docker compose exec api python -m scripts.create_admin
 API:
 
 ```text
-📚 Swagger → http://localhost:8000/docs
-❤️ Health  → http://localhost:8000/health
+Swagger → http://localhost:8000/docs
+Health  → http://localhost:8000/health
 ```
 
 ### Local Development
