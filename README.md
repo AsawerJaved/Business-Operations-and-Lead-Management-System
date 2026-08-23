@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🏢 Business Ops
+# 🏢 Business Operations & Lead Management System
 
 ### Internal CRM & Business Operations System
 
