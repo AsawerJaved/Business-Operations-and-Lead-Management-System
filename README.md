@@ -63,69 +63,15 @@ Business Ops turns incoming WhatsApp inquiries into a structured business workfl
 
 | Layer             | Technology                    |
 | ----------------- | ----------------------------- |
-| 🎨 Frontend       | React, Vite, Tailwind CSS     |
-| ⚡ Backend         | FastAPI, Pydantic, SQLAlchemy |
-| 🗄️ Database      | PostgreSQL                    |
-| 🔐 Authentication | JWT                           |
-| 💬 Messaging      | Twilio WhatsApp API           |
-| 🤖 AI             | OpenAI                        |
-| ⏰ Automation      | APScheduler + Redis           |
-| 🐳 Deployment     | Docker Compose                |
+| Frontend       | React, Vite, Tailwind CSS     |
+| Backend         | FastAPI, Pydantic, SQLAlchemy |
+| Database      | PostgreSQL                    |
+| Authentication | JWT                           |
+| Messaging      | Twilio WhatsApp API           |
+| AI             | OpenAI                        |
+| Automation      | APScheduler + Redis           |
+| Deployment     | Docker Compose                |
 
----
-
-## 👥 Roles
-
-| Capability               | Admin |     Staff     |
-| ------------------------ | :---: | :-----------: |
-| View all leads/customers |   ✅   | Assigned only |
-| Manage leads             |   ✅   |   Own leads   |
-| Assign/reassign leads    |   ✅   |       ❌       |
-| Send messages            |   ✅   |       ✅       |
-| Escalate conversations   |   —   |       ✅       |
-| Approve/reject payments  |   ✅   |       ❌       |
-| Submit payment proofs    |   ✅   |       ✅       |
-| Manage tasks             |  All  |      Own      |
-| View performance         |   ✅   |      Own      |
-| Manage staff             |   ✅   |       ❌       |
-
----
-
-## 💳 Payment Flow
-
-```text
-📷 Customer sends payment proof
-        ↓
-💬 Staff sends it for approval
-        ↓
-⏳ Payment → Pending
-        ↓
-👨‍💼 Admin reviews proof & amount
-        ↓
-✅ Approved / ❌ Rejected
-        ↓
-💰 Approved amount → Actual Revenue
-```
-
-Approval status remains attached to the payment proof/message.
-
----
-
-## 🔄 Chat Escalation
-
-```text
-👩‍💻 Staff
-   ↓
-↗️ Escalate to Admin
-   ↓
-👨‍💼 Admin handles conversation privately
-   ↓
-↗️ Forward back to Staff
-   ↓
-👩‍💻 Staff resumes conversation
-```
-
-Admin messages during escalation are private and hidden from staff.
 
 ---
 
@@ -195,9 +141,9 @@ docker compose exec api python -m scripts.create_admin
 ### 5️⃣ Open
 
 ```text
-🌐 Frontend  → http://localhost:3000
-📚 API Docs  → http://localhost:8000/docs
-❤️ Health    → http://localhost:8000/health
+Frontend  → http://localhost:3000
+API Docs  → http://localhost:8000/docs
+Health    → http://localhost:8000/health
 ```
 
 > 🔐 Never commit `.env` files or API keys. Use `.env.example` for configuration templates.
@@ -233,8 +179,8 @@ npm run dev
 
 For detailed setup and module information, see:
 
-* 📘 `backend/README.md`
-* 🎨 `frontend/README.md`
+* `backend/README.md`
+* `frontend/README.md`
 
 ---
 
