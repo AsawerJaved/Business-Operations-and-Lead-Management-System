@@ -1,4 +1,4 @@
-# 🎨 Business Ops — Frontend
+# 🎨 Business Operations & Lead Management System — Frontend
 
 React + Tailwind frontend for the **Business Operations & Lead Management System**.
 
