@@ -11,6 +11,7 @@ from app.models.customer import Customer
 from app.models.conversation import Conversation
 from app.models.lead import Lead, LeadStatus, LeadSource
 from app.models.message import Message, SenderType
+from app.models.user import User
 from app.models.notification import NotificationType
 from app.services.ai_service import generate_acknowledgment
 from app.services.assignment_service import pick_staff_with_lowest_workload, ACTIVE_STATUSES
